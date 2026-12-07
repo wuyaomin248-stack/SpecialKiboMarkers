@@ -7,7 +7,9 @@
 ## 功能
 
 - 手动触发一轮扫描；启用插件、进入或切换地图时不会自动扫描，失败后也不会自动重试。
-- 窗口显示准备、区域进度、暂停、完成和失败原因，扫描过程中可点击 **停止**。
+- 窗口显示准备、区域进度、暂停、完整或部分完成，以及失败原因，扫描过程中可点击 **停止**。
+- 显示当前原生引导已记录的特殊目标数量；取数失败时不显示数量，不把未知写成零。
+- 坐标缺失的敌人点单独计数；所有坐标均不可用时明确报错，部分缺失时显示“部分完成”。
 - 同一地图完成、停止或失败后，可再次手动扫描；扫描中重复按键不追加任务。
 - F9 被占用时仍可点击按钮；关闭插件窗口后 F9 仍可用。
 - 扩大原生特殊奇波提示范围，停用时尝试恢复原值并释放本轮 Hook 与对象句柄。
@@ -17,7 +19,7 @@
 ## 安装与使用
 
 1. 安装 [Cabbird v1.2.1](https://github.com/CabbirdAP/Cabbird/releases/tag/v1.2.1)，准备 Windows x64 和 [Microsoft Visual C++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。
-2. 下载本仓库 Release 的 `SpecialKiboMarkers-1.0.2-manual.1-windows-x64.zip`。正常退出游戏后，将压缩包中的 `SpecialKiboMarkers` 文件夹复制到 `Cabbird/plugins/`，替换已有同名插件。
+2. 下载 [SpecialKiboMarkers-1.0.3-reference.1-windows-x64.zip](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/releases/download/v1.0.3-reference.1/SpecialKiboMarkers-1.0.3-reference.1-windows-x64.zip)。正常退出游戏后，将压缩包中的 `SpecialKiboMarkers` 文件夹复制到 `Cabbird/plugins/`，替换已有同名插件。
 3. 确认目录结构如下，保留本地化和兼容资料两个子目录，不要只复制 DLL：
 
 ```text
@@ -33,10 +35,11 @@ Cabbird/plugins/SpecialKiboMarkers/
 
 ## 版本与验证范围
 
-- 插件版本保持为 `1.0.2+local.manual.1`；GitHub 标签和附件文件名使用 `v1.0.2-manual.1` / `1.0.2-manual.1`。
+- 插件版本为 `1.0.3+local.reference.1`，GitHub 标签和附件名使用 `v1.0.3-reference.1` / `1.0.3-reference.1`。
+- 本版增加原生目标计数、坐标缺失反馈，并修复清理前提前完成、空标记管理器误报成功和切图错误优先级。
 - 基于 Cabbird `v1.2.1` 的公开 SDK 与内置 SpecialKiboMarkers，包含本地手动扫描改动，具体来源见 [NOTICE.md](NOTICE.md)。
 - Windows x64，C++20，Cabbird 纯 C ABI v1。游戏更新后，元数据或兼容资料失配会导致功能不可用；`ap-*` 清单匹配不等于每个客户端均已实测。
-- 发布前执行严格编译、既有离线手动扫描/报文筛选/覆盖回归，以及本地化、Profile schema、PE 和实际 DLL ABI 校验。
+- 严格编译、原有 53 项回归、新增 6 组检查（33 条断言）及 255 项包校验通过，涵盖本地化、Profile schema、PE 和实际 DLL ABI；原 PowerShell 7 门禁因环境缺失，采用 Python 等价校验。
 - 本次发布未操作游戏；真实 F9 输入、特殊目标图标正例、服务端接受情况及各区服兼容性未在本次发布中重新实测。
 
 ## 从源码构建

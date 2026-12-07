@@ -4,7 +4,7 @@
   "name": "Special Kibo Markers",
   "author": "Cabbird",
   "license": "AGPL-3.0-only",
-  "version": "1.0.2+local.manual.1",
+  "version": "1.0.3+local.reference.1",
   "description": "Scans the current map for special Kibo on demand with F9 or Scan once, with progress, stop, and native guide icons.",
   "entry": "plugin.dll",
   "api": {"major": 1, "minMinor": 0, "maxMinor": 0},

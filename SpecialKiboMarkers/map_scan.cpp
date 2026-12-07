@@ -49,7 +49,7 @@ struct MapScan::Impl {
     std::vector<std::int32_t> ids;
     std::vector<Position> points, centers;
     Position origin;
-    std::size_t cursor{}, index{};
+    std::size_t cursor{}, index{}, unresolved{};
     std::array<std::int32_t, 3> encoded{};
     Clock::time_point armedAt{}, reportedAt{};
 
@@ -85,7 +85,7 @@ struct MapScan::Impl {
     }
     void Publish(ScanPhase phase, std::string_view error = {}) {
         std::scoped_lock lock(snapshotMutex);
-        snapshot = {phase, mapId, (std::min)(index, centers.size()), centers.size(), std::string(error)};
+        snapshot = {phase, mapId, (std::min)(index, centers.size()), centers.size(), std::string(error), unresolved};
     }
     void LogFailure(std::string_view detail) const {
         if (!core || !core->log) return;
@@ -93,13 +93,17 @@ struct MapScan::Impl {
         core->log(core->user, CABBIRD_CORE_LOG_LEVEL_V1_WARNING, StringView(text.Format(
             "log.scan-failed", "Special Kibo map scan failed: {0}", args)));
     }
-    void LogSummary(bool finished) const {
+    void LogSummary(bool finished, std::size_t areaCount, std::size_t missingCount = 0) const {
         const auto scene = std::to_string(mapId);
-        const auto count = std::to_string(centers.size());
-        const std::array<std::string_view, 2> args{scene, count};
-        core->log(core->user, CABBIRD_CORE_LOG_LEVEL_V1_INFO, StringView(finished
-            ? text.Format("log.scan-complete", "Special Kibo map scan completed: map {0}, {1} areas", args)
-            : text.Format("log.scan-started", "Special Kibo map scan started: map {0}, {1} areas", args)));
+        const auto count = std::to_string(areaCount);
+        const auto missing = std::to_string(missingCount);
+        const std::array<std::string_view, 3> args{scene, count, missing};
+        const auto message = finished && missingCount
+            ? text.Format("log.scan-partial", "Special Kibo map scan partial: map {0}, {1} areas, {2} points without coordinates", args)
+            : finished
+                ? text.Format("log.scan-complete", "Special Kibo map scan completed: map {0}, {1} areas", args)
+                : text.Format("log.scan-started", "Special Kibo map scan started: map {0}, {1} areas", args);
+        core->log(core->user, CABBIRD_CORE_LOG_LEVEL_V1_INFO, StringView(message));
     }
     template<class T> T Read(std::uintptr_t address) const {
         T value{};
@@ -350,16 +354,17 @@ struct MapScan::Impl {
         const auto end = (std::min)(cursor + 128, ids.size());
         for (; cursor < end; ++cursor) {
             auto id = ids[cursor]; Position position{}; void* args[]{&id, &position};
-            if (!Value<bool>(r, Invoke(r, getPosition, owner, args))) continue;
+            if (!Value<bool>(r, Invoke(r, getPosition, owner, args))) { ++unresolved; continue; }
             if (!std::isfinite(position.x) || !std::isfinite(position.y) || !std::isfinite(position.z)) throw std::runtime_error("TDWorldmap.Position");
             points.push_back(position);
         }
         if (cursor < ids.size()) return;
+        if (points.empty()) throw std::runtime_error(text.Text("error.no-points",
+            "No enemy spawn coordinates are available on this map; wait for loading or try another map."));
         centers = detail::SelectCoverageCenters(points, static_cast<float>(radius));
         points.clear();
         detail::OrderCenters(centers, origin);
-        LogSummary(false);
-        if (centers.empty()) { Complete(r); return; }
+        LogSummary(false, centers.size());
         gameThread = GetCurrentThreadId();
         active.store(this, std::memory_order_release);
         const CabbirdHookRequestV1 request{sizeof(request), CABBIRD_HOOK_V1_FUNCTION, sendAddress,
@@ -415,14 +420,20 @@ struct MapScan::Impl {
         if (network) { api.il2cpp_gchandle_free(network); network = {}; }
         if (worldMap) { api.il2cpp_gchandle_free(worldMap); worldMap = {}; }
         if (stateService) { api.il2cpp_gchandle_free(stateService); stateService = {}; }
-        ids.clear(); points.clear(); centers.clear(); cursor = index = 0;
+        ids.clear(); points.clear(); centers.clear(); cursor = index = unresolved = 0;
         sent = needsRestore = collecting = suspended = false;
         packetFailed.store(false);
     }
     void Complete(const Runtime& r) {
-        LogSummary(true);
-        Publish(ScanPhase::Complete);
+        ScanSnapshot result{unresolved ? ScanPhase::Partial : ScanPhase::Complete,
+            mapId, (std::min)(index, centers.size()), centers.size(), {}, unresolved};
+        // Completion is observable only after the hook and managed roots are released.
         Finish(r, false);
+        LogSummary(true, result.total, result.unresolved);
+        {
+            std::scoped_lock lock(snapshotMutex);
+            snapshot = std::move(result);
+        }
         busy.store(false);
     }
     void Tick(const Runtime& r, std::string_view markerError) {
@@ -437,7 +448,6 @@ struct MapScan::Impl {
         }
         if (!scanning && !requested.exchange(false)) return;
         if (!available) throw std::runtime_error(unavailableReason);
-        if (!markerError.empty()) throw std::runtime_error(std::string(markerError));
         Bind(r);
         const auto scene = Ready(r);
         if (scanning && scene.id != mapId) {
@@ -446,6 +456,7 @@ struct MapScan::Impl {
             busy.store(false);
             return;
         }
+        if (!markerError.empty()) throw std::runtime_error(std::string(markerError));
         if (!scanning) {
             mapId = scene.id;
             if (!scene.id || !scene.prepared || !scene.control)

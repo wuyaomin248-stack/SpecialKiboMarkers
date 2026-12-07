@@ -12,9 +12,9 @@
 
 本仓库由 `wuyaomin248-stack` 整理发布，整理日期为 **2026-12-07**，不是 Cabbird 上游官方 Release。
 
-所含修改版版本为 `1.0.2+local.manual.1`：将扫描改为按 F9 或按钮手动触发，加入进度、停止、热键冲突和切图反馈，允许同图再次手动扫描，并取消启用、入图、切图自动扫描及失败自动重试。
+本次发布的修改版为 `1.0.3+local.reference.1`：保留 `1.0.2+local.manual.1` 的 F9/按钮手动扫描、进度、停止、热键冲突和切图反馈，继续取消自动扫描及失败自动重试。新增按完整运行时字段类型读取原生特殊目标数量；区分零目标与读取失败、完整覆盖与坐标缺失，修复清理失败前提前报完成，以及空标记管理器被判为成功的问题。
 
-相对上游基线，已有修改涉及 `plugin.cpp`、`map_scan.cpp`、`map_scan.hpp`、`manifest.json` 和 `locales/zh-CN.json`。`map_scan_geometry.hpp`、`map_scan_packet.hpp`、`profile/compatibility.profile.json` 及 28 份公开 SDK 头文件保留上游原始字节。本次整理新增独立构建入口、使用文档和免责声明，没有修改插件扫描逻辑。
+相对上游基线，已有修改涉及 `plugin.cpp`、`map_scan.cpp`、`map_scan.hpp`、`manifest.json` 和 `locales/zh-CN.json`。`map_scan_geometry.hpp`、`map_scan_packet.hpp`、`profile/compatibility.profile.json` 及 28 份公开 SDK 头文件保留上游原始字节。首次整理新增独立构建入口、使用文档和免责声明；本次本地修复继续更新上述扫描与结果呈现文件，未将游戏声明、完整 dump 或私有研究数据并入本仓库。
 
 ## 分发范围
 

@@ -43,7 +43,9 @@ struct Context {
     CabbirdGenerationHandleV1 cleanup{}, window{}, hotkey{};
     std::atomic_bool running{}, hotkeyBound{};
     std::uint32_t reported{}; // Game only, including the stop cleanup.
-    const Method *getManager{}, *refresh{};
+    const Method *getManager{}, *refresh{}, *tipsCount{};
+    CabbirdFieldInfoV1* tipsTargets{};
+    std::atomic<std::int32_t> targets{-1};
     CabbirdIl2CppClassV1* managerClass{};
     std::array<std::uint32_t, kFields.size()> offsets{};
     bool bound{};
@@ -95,6 +97,34 @@ bool Bind(Context& c, const Runtime& runtime) {
     c.managerClass = runtime.FindClassAnyImage("Lens.Gameplay.Modules.Azur.WorldHud", "SpecialMonsterHudManager");
     c.bound = c.getManager && c.refresh && c.managerClass;
     return c.bound;
+}
+std::int32_t TargetCount(Context& c, const Runtime& runtime, Object* manager) noexcept {
+    try {
+        if (!manager) return -1;
+        const auto& api = runtime.Functions();
+        if (!c.tipsTargets) {
+            auto* field = runtime.FindField(c.managerClass, "m_MainScreenTipsTargets");
+            // Reference snapshot supplies the field's identity, never its archived offset/RVA.
+            if (!field || (api.il2cpp_field_get_flags(field) & 0x10U) ||
+                runtime.TypeName(api.il2cpp_field_get_type(field)) !=
+                    "System.Collections.Generic.Dictionary<System.Int32,Lens.Gameplay.Modules.Azur.WorldHud.SpecialMonsterHudManager.MainScreenTipsTarget>") return -1;
+            c.tipsTargets = field;
+        }
+        Object* dictionary{};
+        api.il2cpp_field_get_value(manager, c.tipsTargets, &dictionary);
+        if (!dictionary) return -1;
+        if (!c.tipsCount) {
+            const auto* method = runtime.FindMethodBySignature(api.il2cpp_object_get_class(dictionary), "get_Count", {});
+            std::uint32_t flags{};
+            if (!method || runtime.TypeName(api.il2cpp_method_get_return_type(method)) != "System.Int32" ||
+                (api.il2cpp_method_get_flags(method, &flags) & 0x10U)) return -1;
+            c.tipsCount = method;
+        }
+        Object* result{};
+        if (!runtime.Invoke(c.tipsCount, dictionary, nullptr, &result) || !result) return -1;
+        const auto* value = static_cast<const std::int32_t*>(api.il2cpp_object_unbox(result));
+        return value && *value >= 0 && *value <= 30000 ? *value : -1;
+    } catch (...) { return -1; }
 }
 bool Read(Context& c, Object* object, std::uint32_t offset, float& value) {
     return Succeeded(c.core->read_memory(c.core->user, reinterpret_cast<std::uintptr_t>(object) + offset,
@@ -162,7 +192,8 @@ CabbirdStatusV1 CABBIRD_CALL GameWork(void* user, const CabbirdIl2CppApiV1* api)
         const bool bound = Bind(c, runtime);
         Object* manager{};
         const bool resolved = bound && runtime.Invoke(c.getManager, nullptr, nullptr, &manager);
-        const bool ok = resolved && (c.running.load() ? Apply(c, runtime, manager) : Restore(c, runtime, manager));
+        const bool ok = resolved && (c.running.load() ? Apply(c, runtime, manager) && manager : Restore(c, runtime, manager));
+        c.targets.store(c.running.load() && ok && manager ? TargetCount(c, runtime, manager) : -1);
         if (!bound) LogBinding(c);
         else if (!ok) LogApply(c);
         if (c.running.load()) c.scan->Tick(runtime, ok ? std::string_view{} : c.text.Text(
@@ -231,6 +262,12 @@ void CABBIRD_CALL Draw(void* user, const CabbirdUiServiceV1*) noexcept {
         case ScanPhase::Complete:
             message = c.text.Format("scan.complete", "Map {0}: {1}/{2} areas scanned", args);
             break;
+        case ScanPhase::Partial: {
+            const auto unresolved = std::to_string(snapshot.unresolved);
+            const std::array<std::string_view, 4> partial{map, completed, total, unresolved};
+            message = c.text.Format("scan.partial", "Map {0}: {1}/{2} areas scanned; {3} points have no coordinates", partial);
+            break;
+        }
         case ScanPhase::Cancelled: message = c.text.Text("scan.cancelled", "Scan stopped"); break;
         case ScanPhase::MapChanged: message = c.text.Text("scan.map-changed", "Map changed; scan again when needed"); break;
         case ScanPhase::Failed: {
@@ -240,8 +277,12 @@ void CABBIRD_CALL Draw(void* user, const CabbirdUiServiceV1*) noexcept {
         }
         }
         if (!message.empty()) ui->text(ui->user, StringView(message));
-        if (snapshot.phase == ScanPhase::Complete) ui->text(ui->user, StringView(c.text.Text(
-            "scan.result", "Special Kibo found by the game use native guide icons; area count is not Kibo count.")));
+        const auto targets = c.targets.load();
+        if (targets >= 0) {
+            const auto count = std::to_string(targets);
+            const std::array<std::string_view, 1> result{count};
+            ui->text(ui->user, StringView(c.text.Format("scan.result", "Current native special targets: {0}", result)));
+        }
     } catch (...) {}
 }
 CabbirdStatusV1 CABBIRD_CALL Load(const CabbirdHostApiV1* host, void** output) noexcept {
@@ -322,7 +363,7 @@ CABBIRD_SDK_EXPORT CabbirdStatusV1 CABBIRD_CALL CabbirdPluginEntryV1(CabbirdPlug
         return Status(CABBIRD_STATUS_V1_INVALID_ARGUMENT);
     descriptor->id = StringView("cabbird.special-kibo-markers");
     descriptor->name = StringView("Special Kibo Markers");
-    descriptor->author = StringView("Cabbird"); descriptor->version = StringView("1.0.2+local.manual.1");
+    descriptor->author = StringView("Cabbird"); descriptor->version = StringView("1.0.3+local.reference.1");
     descriptor->on_load = Load; descriptor->on_start = Start; descriptor->on_stop = Stop;
     descriptor->on_unload = Unload; descriptor->on_update = Update; descriptor->on_draw = Draw;
     return Ok();

@@ -6,12 +6,13 @@
 #include <string_view>
 
 namespace special_kibo {
-enum class ScanPhase { Idle, Queued, Preparing, Scanning, Suspended, Complete, Cancelled, MapChanged, Failed };
+enum class ScanPhase { Idle, Queued, Preparing, Scanning, Suspended, Complete, Cancelled, MapChanged, Failed, Partial };
 struct ScanSnapshot {
     ScanPhase phase{};
     std::int32_t map{};
     std::size_t completed{}, total{};
     std::string error;
+    std::size_t unresolved{};
 };
 class MapScan final {
 public:
