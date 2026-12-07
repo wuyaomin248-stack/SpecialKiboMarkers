@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "locale": "zh-CN",
+  "messages": {
+    "window.title": "特殊奇波标记",
+    "plugin.description": "按 F9 或点击扫描一次，按需定位当前地图的特殊奇波，显示进度并支持停止",
+    "action.scan": "扫描一次（F9）",
+    "action.stop": "停止",
+    "scan.queued": "已提交扫描",
+    "scan.preparing": "正在准备地图区域",
+    "scan.progress": "地图 {0}：已扫描 {1}/{2} 个区域",
+    "scan.suspended": "角色加载中，扫描暂停",
+    "scan.complete": "地图 {0}：扫描完成，覆盖 {1}/{2} 个区域",
+    "scan.cancelled": "扫描已停止",
+    "scan.map-changed": "地图已切换，需要时重新扫描",
+    "scan.failed": "扫描失败：{0}",
+    "scan.result": "特殊奇波沿用游戏原生引导图标，区域数不是奇波数量",
+    "error.hotkey": "F9 绑定失败或被占用，请点击扫描一次",
+    "error.markers": "标记数据尚未就绪，进入地图并等待角色加载后重扫",
+    "error.not-ready": "请进入地图并等待角色加载后重扫",
+    "error.control": "角色控制超过 8 秒未恢复，加载完成后可重新扫描",
+    "log.binding": "特殊奇波标记：游戏标记元数据不可用或不兼容",
+    "log.apply": "特殊奇波标记：无法更新原生标记范围",
+    "log.restore": "特殊奇波标记：无法恢复原生标记范围",
+    "log.scan-failed": "特殊奇波全图定位失败：{0}",
+    "log.scan-started": "特殊奇波全图定位开始：地图 {0}，{1} 个区域",
+    "log.scan-complete": "特殊奇波全图定位完成：地图 {0}，{1} 个区域"
+  }
+}

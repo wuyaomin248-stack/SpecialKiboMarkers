@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 2,
+  "id": "cabbird.special-kibo-markers",
+  "name": "Special Kibo Markers",
+  "author": "Cabbird",
+  "license": "AGPL-3.0-only",
+  "version": "1.0.2+local.manual.1",
+  "description": "Scans the current map for special Kibo on demand with F9 or Scan once, with progress, stop, and native guide icons.",
+  "entry": "plugin.dll",
+  "api": {"major": 1, "minMinor": 0, "maxMinor": 0},
+  "games": ["ap"],
+  "builds": ["ap-*"],
+  "loadPhase": "game-ready",
+  "services": [
+    {"id": "cabbird.core", "minVersion": 1},
+    {"id": "cabbird.ui", "minVersion": 1},
+    {"id": "cabbird.window", "minVersion": 1},
+    {"id": "cabbird.input", "minVersion": 1},
+    {"id": "cabbird.unity.il2cpp", "minVersion": 1},
+    {"id": "cabbird.unity.metadata", "minVersion": 1},
+    {"id": "cabbird.game-lifecycle", "minVersion": 1},
+    {"id": "cabbird.localization", "minVersion": 1},
+    {"id": "cabbird.interop.hook", "minVersion": 1},
+    {"id": "cabbird.profile", "minVersion": 1},
+    {"id": "cabbird.json", "minVersion": 1}
+  ],
+  "capabilities": ["ui", "ui-window", "input", "memory-read", "memory-write", "unity-il2cpp", "unity-metadata", "interop-hook", "json"]
+}
