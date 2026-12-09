@@ -27,7 +27,7 @@ struct MapScan::Impl {
     const CabbirdHookServiceV1* hooks{};
     detail::PacketLayout packet;
     std::uint32_t radius{};
-    bool available{}, bound{}, scanning{}, collecting{}, suspended{}, sent{}, needsRestore{};
+    bool available{}, bound{}, scanning{}, collecting{}, suspended{}, sent{}, needsRestore{}, cleanupPending{};
     std::atomic_bool packetFailed{};
     std::int32_t mapId{};
     std::atomic_bool busy{}, requested{}, cancelRequested{};
@@ -421,39 +421,41 @@ struct MapScan::Impl {
         if (worldMap) { api.il2cpp_gchandle_free(worldMap); worldMap = {}; }
         if (stateService) { api.il2cpp_gchandle_free(stateService); stateService = {}; }
         ids.clear(); points.clear(); centers.clear(); cursor = index = unresolved = 0;
-        sent = needsRestore = collecting = suspended = false;
+        sent = needsRestore = collecting = suspended = cleanupPending = false;
         packetFailed.store(false);
     }
-    void Complete(const Runtime& r) {
-        ScanSnapshot result{unresolved ? ScanPhase::Partial : ScanPhase::Complete,
-            mapId, (std::min)(index, centers.size()), centers.size(), {}, unresolved};
-        // Completion is observable only after the hook and managed roots are released.
-        Finish(r, false);
-        LogSummary(true, result.total, result.unresolved);
+    void End(const Runtime& r, ScanPhase phase, bool refresh) {
+        ScanSnapshot result{phase, mapId, (std::min)(index, centers.size()), centers.size(), {}, unresolved};
+        // Terminal results are observable only after the hook and managed roots are released.
+        Finish(r, refresh);
+        if (phase == ScanPhase::Complete || phase == ScanPhase::Partial)
+            LogSummary(true, result.total, result.unresolved);
         {
             std::scoped_lock lock(snapshotMutex);
             snapshot = std::move(result);
         }
+        cleanupPending = false;
         busy.store(false);
+    }
+    void Complete(const Runtime& r) {
+        End(r, unresolved ? ScanPhase::Partial : ScanPhase::Complete, false);
     }
     void Tick(const Runtime& r, std::string_view markerError) {
         // Consume user intent before binding or reading any map data. An idle tick
         // never scans, including after completion, failure, or a map transition.
         if (cancelRequested.exchange(false)) {
             requested.store(false);
-            Publish(ScanPhase::Cancelled);
-            Finish(r, true);
-            busy.store(false);
+            End(r, ScanPhase::Cancelled, true);
             return;
         }
+        // Cleanup failures retain ownership until the user explicitly retries Stop.
+        if (cleanupPending) return;
         if (!scanning && !requested.exchange(false)) return;
         if (!available) throw std::runtime_error(unavailableReason);
         Bind(r);
         const auto scene = Ready(r);
         if (scanning && scene.id != mapId) {
-            Publish(ScanPhase::MapChanged);
-            Finish(r, true);
-            busy.store(false);
+            End(r, ScanPhase::MapChanged, true);
             return;
         }
         if (!markerError.empty()) throw std::runtime_error(std::string(markerError));
@@ -495,10 +497,20 @@ struct MapScan::Impl {
         else if (!sent) Report(r);
     }
     void Failed(const Runtime& r, std::string_view error) {
+        scanning = false;
+        cleanupPending = true;
         Publish(ScanPhase::Failed, error);
         LogFailure(error);
-        Finish(r, true);
-        busy.store(false);
+        try {
+            Finish(r, true);
+            cleanupPending = false;
+            busy.store(false);
+        } catch (...) {
+            // Keep the hook and managed roots owned, without disabling future scans.
+            const std::array<std::string_view, 1> args{error};
+            Publish(ScanPhase::Failed, text.Format("error.cleanup",
+                "{0}; cleanup pending, press Retry cleanup before scanning again", args));
+        }
     }
 };
 

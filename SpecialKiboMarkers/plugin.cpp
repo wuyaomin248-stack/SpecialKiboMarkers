@@ -239,14 +239,16 @@ void CABBIRD_CALL Draw(void* user, const CabbirdUiServiceV1*) noexcept {
         if (!visible) return;
         const auto* ui = c.ui;
         const bool busy = c.scan->InProgress();
+        const auto snapshot = c.scan->Snapshot();
         if (ui->button_enabled(ui->user, StringView(c.text.Text("action.scan", "Scan once (F9)")), 0, 0, !busy))
             c.scan->Request();
         ui->same_line(ui->user, 0, -1);
-        if (ui->button_enabled(ui->user, StringView(c.text.Text("action.stop", "Stop")), 0, 0, busy))
+        const auto stop = busy && snapshot.phase == special_kibo::ScanPhase::Failed
+            ? c.text.Text("action.retry-cleanup", "Retry cleanup") : c.text.Text("action.stop", "Stop");
+        if (ui->button_enabled(ui->user, StringView(stop), 0, 0, busy))
             c.scan->Cancel();
         if (!c.hotkeyBound.load()) ui->text(ui->user, StringView(c.text.Text(
             "error.hotkey", "F9 is already in use; use Scan once.")));
-        const auto snapshot = c.scan->Snapshot();
         using special_kibo::ScanPhase;
         const auto map = std::to_string(snapshot.map);
         const auto completed = std::to_string(snapshot.completed);
@@ -363,7 +365,7 @@ CABBIRD_SDK_EXPORT CabbirdStatusV1 CABBIRD_CALL CabbirdPluginEntryV1(CabbirdPlug
         return Status(CABBIRD_STATUS_V1_INVALID_ARGUMENT);
     descriptor->id = StringView("cabbird.special-kibo-markers");
     descriptor->name = StringView("Special Kibo Markers");
-    descriptor->author = StringView("Cabbird"); descriptor->version = StringView("1.0.3+local.reference.1");
+    descriptor->author = StringView("Cabbird"); descriptor->version = StringView("1.0.4+local.cleanup.1");
     descriptor->on_load = Load; descriptor->on_start = Start; descriptor->on_stop = Stop;
     descriptor->on_unload = Unload; descriptor->on_update = Update; descriptor->on_draw = Draw;
     return Ok();

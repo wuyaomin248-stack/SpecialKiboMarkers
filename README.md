@@ -1,26 +1,15 @@
 # SpecialKiboMarkers · 特殊奇波扫描
 
-《蓝色星原：旅谣》的 Cabbird 插件：按 **F9** 或点击 **扫描一次**，扫描当前地图，并沿用游戏原生引导图标显示游戏已识别的特殊奇波。
+《蓝色星原：旅谣》的 Cabbird 插件：按 **F9** 或点击 **扫描一次**，扫描当前地图，用游戏原生引导图标显示已识别的特殊奇波。
 
-[下载安装包](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/releases/latest) · [免责声明](DISCLAIMER.md) · [来源与许可](NOTICE.md)
+[下载安装包](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/releases/latest) · [来源与许可](NOTICE.md) · [免责声明](DISCLAIMER.md)
 
-## 功能
+**版本区别：** `main` 源码已更新至 `1.0.4+local.cleanup.1`，包含清理失败恢复修复；正式安装包仍为 [v1.0.3-reference.1](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/releases/tag/v1.0.3-reference.1)。需要 1.0.4 时，按下方步骤从源码构建，本次源码更新未发布新安装包。
 
-- 手动触发一轮扫描；启用插件、进入或切换地图时不会自动扫描，失败后也不会自动重试。
-- 窗口显示准备、区域进度、暂停、完整或部分完成，以及失败原因，扫描过程中可点击 **停止**。
-- 显示当前原生引导已记录的特殊目标数量；取数失败时不显示数量，不把未知写成零。
-- 坐标缺失的敌人点单独计数；所有坐标均不可用时明确报错，部分缺失时显示“部分完成”。
-- 同一地图完成、停止或失败后，可再次手动扫描；扫描中重复按键不追加任务。
-- F9 被占用时仍可点击按钮；关闭插件窗口后 F9 仍可用。
-- 扩大原生特殊奇波提示范围，停用时尝试恢复原值并释放本轮 Hook 与对象句柄。
+## 安装
 
-**进度里的区域数不是奇波数量。** 扫描完成表示计划区域处理结束，是否出现目标仍取决于游戏实际下发的数据；不承诺必出特殊奇波或必定闪光。
-
-## 安装与使用
-
-1. 安装 [Cabbird v1.2.1](https://github.com/CabbirdAP/Cabbird/releases/tag/v1.2.1)，准备 Windows x64 和 [Microsoft Visual C++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。
-2. 下载 [SpecialKiboMarkers-1.0.3-reference.1-windows-x64.zip](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/releases/download/v1.0.3-reference.1/SpecialKiboMarkers-1.0.3-reference.1-windows-x64.zip)。正常退出游戏后，将压缩包中的 `SpecialKiboMarkers` 文件夹复制到 `Cabbird/plugins/`，替换已有同名插件。
-3. 确认目录结构如下，保留本地化和兼容资料两个子目录，不要只复制 DLL：
+1. 准备 Windows x64、能识别当前游戏客户端的 [Cabbird](https://github.com/CabbirdAP/Cabbird/releases/latest) 和 [Microsoft Visual C++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。
+2. 下载上方正式安装包，或使用下方构建得到的 `out/SpecialKiboMarkers/`。正常退出游戏后，将整个 `SpecialKiboMarkers` 文件夹放入 `Cabbird/plugins/`，替换同名插件，保留两个子目录：
 
 ```text
 Cabbird/plugins/SpecialKiboMarkers/
@@ -30,42 +19,54 @@ Cabbird/plugins/SpecialKiboMarkers/
   profile/compatibility.profile.json
 ```
 
-4. 正常启动并进入地图，按 `Insert` 打开 Cabbird，在 **插件 → 已安装** 中启用 **特殊奇波标记**。
-5. 等角色加载完成，按 **F9** 或点击 **扫描一次**。切换地图后，需要时重新扫描；失败原因显示在窗口中。
+3. 启动并进入地图，按 **Insert** 打开 Cabbird，在 **插件 → 已安装** 中启用 **特殊奇波标记**。
 
-## 版本与验证范围
+## 使用
 
-- 插件版本为 `1.0.3+local.reference.1`，GitHub 标签和附件名使用 `v1.0.3-reference.1` / `1.0.3-reference.1`。
-- 本版增加原生目标计数、坐标缺失反馈，并修复清理前提前完成、空标记管理器误报成功和切图错误优先级。
-- 基于 Cabbird `v1.2.1` 的公开 SDK 与内置 SpecialKiboMarkers，包含本地手动扫描改动，具体来源见 [NOTICE.md](NOTICE.md)。
-- Windows x64，C++20，Cabbird 纯 C ABI v1。游戏更新后，元数据或兼容资料失配会导致功能不可用；`ap-*` 清单匹配不等于每个客户端均已实测。
-- 严格编译、原有 53 项回归、新增 6 组检查（33 条断言）及 255 项包校验通过，涵盖本地化、Profile schema、PE 和实际 DLL ABI；原 PowerShell 7 门禁因环境缺失，采用 Python 等价校验。
-- 本次发布未操作游戏；真实 F9 输入、特殊目标图标正例、服务端接受情况及各区服兼容性未在本次发布中重新实测。
+| 操作或状态 | 怎么做 |
+|---|---|
+| 扫描当前地图 | 等角色加载完成，按 **F9** 或点 **扫描一次** |
+| 停止本轮 | 点 **停止**，等待清理完成 |
+| 再次扫描 | 完成、停止或失败后，再按 F9；切图后按需重扫 |
+| F9 被占用 | 直接点 **扫描一次**；关闭插件窗口后 F9 仍可用 |
+| **重试清理**（1.0.4） | 点该按钮，清理成功后再扫描；尚未完成时保留资源并阻止新扫描 |
+| 部分完成／缺少坐标 | 查看缺失点数，等地图加载后重扫；全部坐标不可用时显示失败原因 |
+
+启用、进图、切图或失败后均不会自动扫描，扫描中重复按键不会追加任务。1.0.4 修复了清理临时失败后扫描被永久禁用的问题；停止和切图在清理完成后才显示结束，并保留本轮进度。
+
+**区域进度不是奇波数量。** “当前原生特殊目标”表示游戏 HUD 已记录的目标条目；读取失败时不显示数量。扫描完成不代表全图没有遗漏、服务端已接受全部请求或必定出现特殊／闪光奇波。
+
+## 客户端兼容
+
+- 宿主需先通过当前客户端的 Unity Profile 校验，再运行插件；`ap-*` 清单匹配不等于各区服均已实测。
+- **Nexon 韩服仍待适配**，跟进 [Issue #1](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/issues/1)。宿主报 `prologue mismatch` 时，按该 Issue 提供日志和 `GameAssembly.dll` 指纹；1.0.4 的清理修复不包含韩服宿主 Profile。
 
 ## 从源码构建
 
-需要 **Windows x64、Visual Studio 2022 C++ 工具链和 Windows SDK**。源码仓库已附带上游公开 SDK 头文件，不需要游戏文件或整个宿主源码。
+需要 Windows x64、Visual Studio 2022 C++ 工具链和 Windows SDK。仓库已附公开 SDK 头文件，不需要游戏文件或宿主完整源码。
 
-在 **Developer PowerShell for VS 2022（x64）** 中运行：
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
-```
-
-也可指定已有工具链目录：
+下载或克隆本仓库的 `main`，在 **Developer PowerShell for VS 2022（x64）** 中进入仓库目录运行：
 
 ```powershell
-.\build.ps1 -VCToolsInstallDir 'C:\path\to\VC\Tools\MSVC\14.xx.xxxxx' -WindowsSdkDir 'C:\Program Files (x86)\Windows Kits\10' -WindowsSdkVersion '10.0.xxxxx.0'
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
 ```
 
-结果位于 `out/SpecialKiboMarkers/`。构建使用 `/W4 /WX`，遇到编译或打包错误立即失败；生成物不进入 Git。
+也可指定现有工具链：
 
-## 免责声明
+```powershell
+.\build.ps1 -VCToolsInstallDir 'C:\path\to\VC\Tools\MSVC\14.xx.xxxxx' -WindowsSdkDir 'C:\Program Files (x86)\Windows Kits\10' -WindowsSdkVersion '10.0.xxxxx.0' -Test
+```
 
-这是独立整理的非官方修改版，与游戏开发商、发行商及 Cabbird 上游维护者不存在官方合作或背书关系。
+构建结果位于 `out/SpecialKiboMarkers/`，按上方安装步骤复制整个文件夹。`-Test` 额外运行清理恢复回归；省略它则只构建插件。编译使用 `/W4 /WX`，编译或测试失败时以非零状态退出。
 
-插件会读取和修改游戏进程中的数据；扫描会临时替换当前玩家状态上报中的位置，并请求游戏更新。它不只是离线地图查看器，可能受到服务端校验、游戏更新和反作弊措施影响，存在崩溃、断线、回档、账号限制或封禁等风险，不保证使用安全、效果或持续兼容。
+## 验证范围
 
-使用者应自行确认适用法律、游戏协议和使用环境，并承担使用、修改及再分发造成的后果。源码和二进制按现状提供，在适用法律允许范围内不作担保；法律规定不得排除的责任不受本声明影响。完整说明见 [DISCLAIMER.md](DISCLAIMER.md)。
+1.0.4 的 23 条清理恢复检查、原有 53 条扫描／报文回归和 6 组 33 条原生目标合同检查通过；构建包及实际安装包各 272 项校验通过，包含 28 键本地化、Profile schema、x64／空 TLS／真实 DLL ABI。完整源码包独立重建 DLL 与本机安装逐字节一致。
 
-源码按 **AGPL-3.0-only** 分发，保留上游署名与许可。免责声明不替代或削减 [LICENSE](LICENSE) 赋予的权利及对应义务。
+基于 Cabbird v1.2.1 公开 SDK；本机 Cabbird 1.3.0 已确认包识别，原关闭状态保留。真实 F9 输入、特殊目标图标、服务端接受情况及各区服兼容性仍需分别实测，不以离线检查或包识别代替游戏内结果。
+
+## 来源与声明
+
+基于 [CabbirdAP/Cabbird v1.2.1](https://github.com/CabbirdAP/Cabbird/tree/v1.2.1) 的独立非官方修改版，与游戏开发商、发行商及 Cabbird 上游维护者无官方合作或背书关系。插件会读取和修改游戏进程；扫描时临时替换当前玩家状态上报中的位置，可能受服务端校验、更新及反作弊影响。完整说明见 [免责声明](DISCLAIMER.md)。
+
+源码沿用 **AGPL-3.0-only**，保留上游署名与许可，见 [NOTICE.md](NOTICE.md) 和 [LICENSE](LICENSE)。

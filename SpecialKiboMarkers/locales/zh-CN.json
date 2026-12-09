@@ -6,6 +6,8 @@
     "plugin.description": "按 F9 或点击扫描一次，按需定位当前地图的特殊奇波，显示进度并支持停止",
     "action.scan": "扫描一次（F9）",
     "action.stop": "停止",
+    "action.retry-cleanup": "重试清理",
+    "error.cleanup": "{0}；本轮清理尚未完成，请点击重试清理，完成后再扫描",
     "scan.queued": "已提交扫描",
     "scan.preparing": "正在准备地图区域",
     "scan.progress": "地图 {0}：已扫描 {1}/{2} 个区域",

@@ -1,7 +1,8 @@
 param(
     [string]$VCToolsInstallDir = $env:VCToolsInstallDir,
     [string]$WindowsSdkDir = $env:WindowsSdkDir,
-    [string]$WindowsSdkVersion = $env:WindowsSDKVersion
+    [string]$WindowsSdkVersion = $env:WindowsSDKVersion,
+    [switch]$Test
 )
 $ErrorActionPreference = 'Stop'
 
@@ -50,3 +51,13 @@ foreach ($resource in @('locales', 'profile')) {
     Copy-Item -LiteralPath (Join-Path $source $resource) -Destination $output -Recurse
 }
 Get-FileHash -LiteralPath (Join-Path $output 'plugin.dll') -Algorithm SHA256
+if ($Test) {
+    $testExe = Join-Path $objects 'scan-recovery.exe'
+    & $compiler.Source /nologo /std:c++20 /EHsc /O2 /MD /W4 /WX /utf-8 /Zc:threadSafeInit- /permissive- `
+        /I (Join-Path $PSScriptRoot 'sdk/include') /I $source `
+        (Join-Path $PSScriptRoot 'tests/scan_recovery.cpp') ('/Fo' + $objects + '/') ('/Fe' + $testExe) `
+        /link /INCREMENTAL:NO ('/IMPLIB:' + (Join-Path $objects 'scan-recovery.lib'))
+    if ($LASTEXITCODE -ne 0) { throw "Recovery test build failed with exit code $LASTEXITCODE" }
+    & $testExe
+    if ($LASTEXITCODE -ne 0) { throw "Recovery test failed with exit code $LASTEXITCODE" }
+}
