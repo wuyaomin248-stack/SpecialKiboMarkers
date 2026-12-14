@@ -8,6 +8,7 @@
 #undef private
 #include "map_scan.cpp"
 #include "plugin.cpp"
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 
@@ -100,6 +101,9 @@ int main() {
     OnScan(&context, {}, nullptr);
     CHECK(scan.InProgress() && scan.Snapshot().phase == ScanPhase::Queued);
     scan.Tick(runtime);
+    CHECK(scan.InProgress() && scan.Snapshot().phase == ScanPhase::Preparing && impl.requested.load());
+    impl.readinessWaitStarted = std::chrono::steady_clock::now() - std::chrono::seconds(31);
+    scan.Tick(runtime);
     CHECK(!scan.InProgress() && scan.Snapshot().phase == ScanPhase::Failed);
     CHECK(scan.Snapshot().error.find("wait for the character") != std::string::npos);
     scan.Tick(runtime);
@@ -117,5 +121,13 @@ int main() {
     releaseFails = false; scan.Cancel(); scan.Tick(runtime);
     CHECK(scan.Stopped() && !scan.InProgress() && roots == 4);
     CHECK(scan.Snapshot().completed == 2 && scan.Snapshot().total == 3);
-    std::printf("PASS %u recovery checks: cleanup failure, UI retry, NOT_FOUND, roots, manual rescan, map transition\n", checks);
+
+    OnScan(&context, {}, nullptr);
+    scan.Tick(runtime, "marker metadata unavailable");
+    CHECK(scan.InProgress() && impl.requested.load() && scan.Snapshot().phase == ScanPhase::Preparing);
+    CHECK(scan.Stopped() && roots == 4);
+    scan.Cancel(); scan.Tick(runtime);
+    CHECK(!scan.InProgress() && scan.Stopped() && scan.Snapshot().phase == ScanPhase::Cancelled);
+
+    std::printf("PASS %u recovery checks: cleanup failure, UI retry, NOT_FOUND, roots, readiness queue/timeout/cancel, manual rescan, map transition\n", checks);
 }

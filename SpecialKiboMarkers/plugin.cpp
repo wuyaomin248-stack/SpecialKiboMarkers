@@ -365,7 +365,7 @@ CABBIRD_SDK_EXPORT CabbirdStatusV1 CABBIRD_CALL CabbirdPluginEntryV1(CabbirdPlug
         return Status(CABBIRD_STATUS_V1_INVALID_ARGUMENT);
     descriptor->id = StringView("cabbird.special-kibo-markers");
     descriptor->name = StringView("Special Kibo Markers");
-    descriptor->author = StringView("Cabbird"); descriptor->version = StringView("1.0.4+local.cleanup.1");
+    descriptor->author = StringView("Cabbird"); descriptor->version = StringView("1.0.5+local.scan-ready.1");
     descriptor->on_load = Load; descriptor->on_start = Start; descriptor->on_stop = Stop;
     descriptor->on_unload = Unload; descriptor->on_update = Update; descriptor->on_draw = Draw;
     return Ok();

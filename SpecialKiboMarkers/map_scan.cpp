@@ -51,7 +51,9 @@ struct MapScan::Impl {
     Position origin;
     std::size_t cursor{}, index{}, unresolved{};
     std::array<std::int32_t, 3> encoded{};
-    Clock::time_point armedAt{}, reportedAt{};
+    Clock::time_point armedAt{}, reportedAt{}, readinessWaitStarted{};
+    bool waitingForReadiness{};
+    static constexpr auto readinessTimeout = std::chrono::seconds(30);
 
     template<class T> static const T* Query(const Host& host, std::string_view id) {
         const auto service = host.Query<T>(id);
@@ -421,7 +423,8 @@ struct MapScan::Impl {
         if (worldMap) { api.il2cpp_gchandle_free(worldMap); worldMap = {}; }
         if (stateService) { api.il2cpp_gchandle_free(stateService); stateService = {}; }
         ids.clear(); points.clear(); centers.clear(); cursor = index = unresolved = 0;
-        sent = needsRestore = collecting = suspended = cleanupPending = false;
+        sent = needsRestore = collecting = suspended = cleanupPending = waitingForReadiness = false;
+        readinessWaitStarted = {};
         packetFailed.store(false);
     }
     void End(const Runtime& r, ScanPhase phase, bool refresh) {
@@ -440,6 +443,20 @@ struct MapScan::Impl {
     void Complete(const Runtime& r) {
         End(r, unresolved ? ScanPhase::Partial : ScanPhase::Complete, false);
     }
+    void WaitForReadiness(std::string_view error) {
+        const auto now = Clock::now();
+        if (!waitingForReadiness) {
+            waitingForReadiness = true;
+            readinessWaitStarted = now;
+            Publish(ScanPhase::Preparing);
+        }
+        // Keep a queued scan cancellable, but never leave the UI busy forever.
+        if (now - readinessWaitStarted >= readinessTimeout) {
+            waitingForReadiness = false;
+            throw std::runtime_error(std::string(error));
+        }
+        requested.store(true);
+    }
     void Tick(const Runtime& r, std::string_view markerError) {
         // Consume user intent before binding or reading any map data. An idle tick
         // never scans, including after completion, failure, or a map transition.
@@ -452,6 +469,10 @@ struct MapScan::Impl {
         if (cleanupPending) return;
         if (!scanning && !requested.exchange(false)) return;
         if (!available) throw std::runtime_error(unavailableReason);
+        if (!scanning && !markerError.empty()) {
+            WaitForReadiness(markerError);
+            return;
+        }
         Bind(r);
         const auto scene = Ready(r);
         if (scanning && scene.id != mapId) {
@@ -461,8 +482,11 @@ struct MapScan::Impl {
         if (!markerError.empty()) throw std::runtime_error(std::string(markerError));
         if (!scanning) {
             mapId = scene.id;
-            if (!scene.id || !scene.prepared || !scene.control)
-                throw std::runtime_error(text.Text("error.not-ready", "Enter the world and wait for the character to load, then scan again."));
+            if (!scene.id || !scene.prepared || !scene.control) {
+                WaitForReadiness(text.Text("error.not-ready", "Enter the world and wait for the character to load, then scan again."));
+                return;
+            }
+            waitingForReadiness = false;
             Begin(r, scene);
         }
         if (!scene.prepared || !scene.control) {
