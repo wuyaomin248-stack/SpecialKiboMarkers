@@ -1,12 +1,15 @@
-# SpecialKiboMarkers 路 鐗规畩濂囨尝鎵弿
+# SpecialKiboMarkers · 特殊奇波扫描
 
-銆婅摑鑹叉槦鍘燂細鏃呰埃銆嬬殑 Cabbird 鎻掍欢锛氭寜 **F9** 鎴栫偣鍑?**鎵弿涓€娆?*锛屾壂鎻忓綋鍓嶅湴鍥撅紝鐢ㄦ父鎴忓師鐢熷紩瀵煎浘鏍囨樉绀哄凡璇嗗埆鐨勭壒娈婂娉€?
-[涓嬭浇瀹夎鍖匽(https://github.com/wuyaomin248-stack/SpecialKiboMarkers/releases/latest) 路 [鏉ユ簮涓庤鍙痌(NOTICE.md) 路 [鍏嶈矗澹版槑](DISCLAIMER.md)
+《蓝色星原：旅谣》的 Cabbird 插件：按 **F9** 或点击 **扫描一次**，扫描当前地图，用游戏原生引导图标显示已识别的特殊奇波。
 
-**鐗堟湰鍖哄埆锛?* 鏈湴婧愮爜涓?`1.0.5+local.scan-ready.1`锛屽湪 1.0.4 娓呯悊鎭㈠淇鍩虹涓婏紝澧炲姞鎵弿璇锋眰绛夊緟娓告垙鏍囪鍏冩暟鎹拰瑙掕壊鐘舵€佸氨缁紙鏈€澶?30 绉掞級锛涙寮忓畨瑁呭寘浠嶄负 [v1.0.3-reference.1](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/releases/tag/v1.0.3-reference.1)銆傛湰鍦版簮鐮佸皻鏈彂甯冩柊瀹夎鍖呫€?
-## 瀹夎
+[下载安装包](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/releases/latest) · [来源与许可](NOTICE.md) · [免责声明](DISCLAIMER.md)
 
-1. 鍑嗗 Windows x64銆佽兘璇嗗埆褰撳墠娓告垙瀹㈡埛绔殑 [Cabbird](https://github.com/CabbirdAP/Cabbird/releases/latest) 鍜?[Microsoft Visual C++ x64 杩愯搴揮(https://aka.ms/vs/17/release/vc_redist.x64.exe)。2. 涓嬭浇涓婃柟姝ｅ紡瀹夎鍖咃紝鎴栦娇鐢ㄤ笅鏂规瀯寤哄緱鍒扮殑 `out/SpecialKiboMarkers/`銆傛甯搁€€鍑烘父鎴忓悗锛屽皢鏁翠釜 `SpecialKiboMarkers` 鏂囦欢澶规斁鍏?`Cabbird/plugins/`锛屾浛鎹㈠悓鍚嶆彃浠讹紝淇濈暀涓や釜瀛愮洰褰曪細
+**版本区别：** `main` 源码已更新至 `1.0.4+local.cleanup.1`，包含清理失败恢复修复；正式安装包仍为 [v1.0.3-reference.1](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/releases/tag/v1.0.3-reference.1)。需要 1.0.4 时，按下方步骤从源码构建，本次源码更新未发布新安装包。
+
+## 安装
+
+1. 准备 Windows x64、能识别当前游戏客户端的 [Cabbird](https://github.com/CabbirdAP/Cabbird/releases/latest) 和 [Microsoft Visual C++ x64 运行库](https://aka.ms/vs/17/release/vc_redist.x64.exe)。
+2. 下载上方正式安装包，或使用下方构建得到的 `out/SpecialKiboMarkers/`。正常退出游戏后，将整个 `SpecialKiboMarkers` 文件夹放入 `Cabbird/plugins/`，替换同名插件，保留两个子目录：
 
 ```text
 Cabbird/plugins/SpecialKiboMarkers/
@@ -16,43 +19,54 @@ Cabbird/plugins/SpecialKiboMarkers/
   profile/compatibility.profile.json
 ```
 
-3. 鍚姩骞惰繘鍏ュ湴鍥撅紝鎸?**Insert** 鎵撳紑 Cabbird锛屽湪 **鎻掍欢 鈫?宸插畨瑁?* 涓惎鐢?**鐗规畩濂囨尝鏍囪**。
-## 浣跨敤
+3. 启动并进入地图，按 **Insert** 打开 Cabbird，在 **插件 → 已安装** 中启用 **特殊奇波标记**。
 
-| 鎿嶄綔鎴栫姸鎬?| 鎬庝箞鍋?|
+## 使用
+
+| 操作或状态 | 怎么做 |
 |---|---|
-| 鎵弿褰撳墠鍦板浘 | 绛夎鑹插姞杞藉畬鎴愶紝鎸?**F9** 鎴栫偣 **鎵弿涓€娆?* |
-| 鍋滄鏈疆 | 鐐?**鍋滄**锛岀瓑寰呮竻鐞嗗畬鎴?|
-| 鍐嶆鎵弿 | 瀹屾垚銆佸仠姝㈡垨澶辫触鍚庯紝鍐嶆寜 F9锛涘垏鍥惧悗鎸夐渶閲嶆壂 |
-| F9 琚崰鐢?| 鐩存帴鐐?**鎵弿涓€娆?*锛涘叧闂彃浠剁獥鍙ｅ悗 F9 浠嶅彲鐢?|
-| **閲嶈瘯娓呯悊**锛?.0.4锛?| 鐐硅鎸夐挳锛屾竻鐞嗘垚鍔熷悗鍐嶆壂鎻忥紱灏氭湭瀹屾垚鏃朵繚鐣欒祫婧愬苟闃绘鏂版壂鎻?|
-| 瑙掕壊/鏍囪灏氭湭灏辩华锛?.0.5锛?| 鎵弿璇锋眰鎺掗槦绛夊緟锛屾渶澶?30 绉掞紱鍙偣鍋滄鍙栨秷锛岃秴鏃跺悗鏄剧ず澶辫触鍘熷洜 |
-| 閮ㄥ垎瀹屾垚锛忕己灏戝潗鏍?| 鏌ョ湅缂哄け鐐规暟锛岀瓑鍦板浘鍔犺浇鍚庨噸鎵紱鍏ㄩ儴鍧愭爣涓嶅彲鐢ㄦ椂鏄剧ず澶辫触鍘熷洜 |
+| 扫描当前地图 | 等角色加载完成，按 **F9** 或点 **扫描一次** |
+| 停止本轮 | 点 **停止**，等待清理完成 |
+| 再次扫描 | 完成、停止或失败后，再按 F9；切图后按需重扫 |
+| F9 被占用 | 直接点 **扫描一次**；关闭插件窗口后 F9 仍可用 |
+| **重试清理**（1.0.4） | 点该按钮，清理成功后再扫描；尚未完成时保留资源并阻止新扫描 |
+| 部分完成／缺少坐标 | 查看缺失点数，等地图加载后重扫；全部坐标不可用时显示失败原因 |
 
-鍚敤銆佽繘鍥俱€佸垏鍥炬垨澶辫触鍚庡潎涓嶄細鑷姩鎵弿锛屾壂鎻忎腑閲嶅鎸夐敭涓嶄細杩藉姞浠诲姟。.0.4 淇浜嗘竻鐞嗕复鏃跺け璐ュ悗鎵弿琚案涔呯鐢ㄧ殑闂锛?.0.5 淇浜嗚姹傛棭浜庢爣璁板厓鏁版嵁/瑙掕壊灏辩华鏃剁珛鍗冲け璐ョ殑闂銆傚仠姝㈠拰鍒囧浘鍦ㄦ竻鐞嗗畬鎴愬悗鎵嶆樉绀虹粨鏉燂紝骞朵繚鐣欐湰杞繘搴︺€?
-**鍖哄煙杩涘害涓嶆槸濂囨尝鏁伴噺。* 鈥滃綋鍓嶅師鐢熺壒娈婄洰鏍団€濊〃绀烘父鎴?HUD 宸茶褰曠殑鐩爣鏉＄洰锛涜鍙栧け璐ユ椂涓嶆樉绀烘暟閲忋€傛壂鎻忓畬鎴愪笉浠ｈ〃鍏ㄥ浘娌℃湁閬楁紡銆佹湇鍔＄宸叉帴鍙楀叏閮ㄨ姹傛垨蹇呭畾鍑虹幇鐗规畩锛忛棯鍏夊娉€?
-## 瀹㈡埛绔吋瀹?
-- 瀹夸富闇€鍏堥€氳繃褰撳墠瀹㈡埛绔殑 Unity Profile 鏍￠獙锛屽啀杩愯鎻掍欢锛沗ap-*` 娓呭崟鍖归厤涓嶇瓑浜庡悇鍖烘湇鍧囧凡瀹炴祴。- **Nexon 闊╂湇浠嶅緟閫傞厤**锛岃窡杩?[Issue #1](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/issues/1)銆傚涓绘姤 `prologue mismatch` 鏃讹紝鎸夎 Issue 鎻愪緵鏃ュ織鍜?`GameAssembly.dll` 鎸囩汗锛?.0.4 鐨勬竻鐞嗕慨澶嶄笉鍖呭惈闊╂湇瀹夸富 Profile。
-## 浠庢簮鐮佹瀯寤?
-闇€瑕?Windows x64銆乂isual Studio 2022 C++ 宸ュ叿閾惧拰 Windows SDK銆備粨搴撳凡闄勫叕寮€ SDK 澶存枃浠讹紝涓嶉渶瑕佹父鎴忔枃浠舵垨瀹夸富瀹屾暣婧愮爜。
-涓嬭浇鎴栧厠闅嗘湰浠撳簱鐨?`main`锛屽湪 **Developer PowerShell for VS 2022锛坸64锛?* 涓繘鍏ヤ粨搴撶洰褰曡繍琛岋細
+启用、进图、切图或失败后均不会自动扫描，扫描中重复按键不会追加任务。1.0.4 修复了清理临时失败后扫描被永久禁用的问题；停止和切图在清理完成后才显示结束，并保留本轮进度。
+
+**区域进度不是奇波数量。** “当前原生特殊目标”表示游戏 HUD 已记录的目标条目；读取失败时不显示数量。扫描完成不代表全图没有遗漏、服务端已接受全部请求或必定出现特殊／闪光奇波。
+
+## 客户端兼容
+
+- 宿主需先通过当前客户端的 Unity Profile 校验，再运行插件；`ap-*` 清单匹配不等于各区服均已实测。
+- **Nexon 韩服仍待适配**，跟进 [Issue #1](https://github.com/wuyaomin248-stack/SpecialKiboMarkers/issues/1)。宿主报 `prologue mismatch` 时，按该 Issue 提供日志和 `GameAssembly.dll` 指纹；1.0.4 的清理修复不包含韩服宿主 Profile。
+
+## 从源码构建
+
+需要 Windows x64、Visual Studio 2022 C++ 工具链和 Windows SDK。仓库已附公开 SDK 头文件，不需要游戏文件或宿主完整源码。
+
+下载或克隆本仓库的 `main`，在 **Developer PowerShell for VS 2022（x64）** 中进入仓库目录运行：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
 ```
 
-涔熷彲鎸囧畾鐜版湁宸ュ叿閾撅細
+也可指定现有工具链：
 
 ```powershell
 .\build.ps1 -VCToolsInstallDir 'C:\path\to\VC\Tools\MSVC\14.xx.xxxxx' -WindowsSdkDir 'C:\Program Files (x86)\Windows Kits\10' -WindowsSdkVersion '10.0.xxxxx.0' -Test
 ```
 
-鏋勫缓缁撴灉浣嶄簬 `out/SpecialKiboMarkers/`锛屾寜涓婃柟瀹夎姝ラ澶嶅埗鏁翠釜鏂囦欢澶广€俙-Test` 杩愯娓呯悊鎭㈠涓庢壂鎻忓氨缁瓑寰呭洖褰掞紱鐪佺暐瀹冨垯鍙瀯寤烘彃浠躲€傜紪璇戜娇鐢?`/W4 /WX`锛岀紪璇戞垨娴嬭瘯澶辫触鏃朵互闈為浂鐘舵€侀€€鍑恒€?
-## 楠岃瘉鑼冨洿
+构建结果位于 `out/SpecialKiboMarkers/`，按上方安装步骤复制整个文件夹。`-Test` 额外运行清理恢复回归；省略它则只构建插件。编译使用 `/W4 /WX`，编译或测试失败时以非零状态退出。
 
-1.0.4 鐨?23 鏉℃竻鐞嗘仮澶嶆鏌ャ€佸師鏈?53 鏉℃壂鎻忥紡鎶ユ枃鍥炲綊鍜?6 缁?33 鏉″師鐢熺洰鏍囧悎鍚屾鏌ラ€氳繃锛涙瀯寤哄寘鍙婂疄闄呭畨瑁呭寘鍚?272 椤规牎楠岄€氳繃锛屽寘鍚?28 閿湰鍦板寲銆丳rofile schema銆亁64锛忕┖ TLS锛忕湡瀹?DLL ABI銆傚畬鏁存簮鐮佸寘鐙珛閲嶅缓 DLL 涓庢湰鏈哄畨瑁呴€愬瓧鑺備竴鑷淬€?
-1.0.5 澧炲姞鏍囪/瑙掕壊灏辩华绛夊緟。0 绉掕秴鏃朵笌鍋滄鍙栨秷琛屼负锛涙湰鍦?GCC 鐢熶骇琛屼负鍥炲綊 27 椤归€氳繃锛堟祴璇曟瀯寤哄皢 SDK 鐨?MSVC SEH 璇硶鏄犲皠涓?GCC 鍏煎寮傚父璇硶锛夈€傚綋鍓嶇幆澧冪己灏?`cl.exe`锛屽洜姝?1.0.5 鐨?MSVC `/W4 /WX` DLL 鏋勫缓灏氭湭楠岃瘉锛屾洿鏂板寘涔熸湭瀹夎。
-褰撳墠杩愯鏃ュ織璁板綍宸插畨瑁?1.0.4 鍦ㄥ湴鍥?100 瀹屾垚 73 涓尯鍩熺殑鎵弿锛涜繖鍙兘璇佹槑鎵弿娴佺▼缁撴潫锛屼笉璇佹槑鍘熺敓鍥炬爣鍑虹幇鎴栨湇鍔＄鎺ュ彈銆傜湡瀹?F9 杈撳叆銆佺壒娈婄洰鏍囧浘鏍囧拰鏈嶅姟绔帴鍙楁儏鍐典粛闇€鍒嗗埆瀹炴祴锛屼笉浠ョ绾挎鏌ユ垨鍖呰瘑鍒唬鏇挎父鎴忓唴缁撴灉。
-## 鏉ユ簮涓庡０鏄?
-鍩轰簬 [CabbirdAP/Cabbird v1.5.1](https://github.com/CabbirdAP/Cabbird/tree/v1.5.1) 鐨勭嫭绔嬮潪瀹樻柟淇敼鐗堬紝涓庢父鎴忓紑鍙戝晢銆佸彂琛屽晢鍙?Cabbird 涓婃父缁存姢鑰呮棤瀹樻柟鍚堜綔鎴栬儗涔﹀叧绯汇€傛彃浠朵細璇诲彇鍜屼慨鏀规父鎴忚繘绋嬶紱鎵弿鏃朵复鏃舵浛鎹㈠綋鍓嶇帺瀹剁姸鎬佷笂鎶ヤ腑鐨勪綅缃紝鍙兘鍙楁湇鍔＄鏍￠獙銆佹洿鏂板強鍙嶄綔寮婂奖鍝嶃€傚畬鏁磋鏄庤 [鍏嶈矗澹版槑](DISCLAIMER.md)。
-婧愮爜娌跨敤 **AGPL-3.0-only**锛屼繚鐣欎笂娓哥讲鍚嶄笌璁稿彲锛岃 [NOTICE.md](NOTICE.md) 鍜?[LICENSE](LICENSE)。
+## 验证范围
+
+1.0.4 的 23 条清理恢复检查、原有 53 条扫描／报文回归和 6 组 33 条原生目标合同检查通过；构建包及实际安装包各 272 项校验通过，包含 28 键本地化、Profile schema、x64／空 TLS／真实 DLL ABI。完整源码包独立重建 DLL 与本机安装逐字节一致。
+
+基于 Cabbird v1.5.1 公开 SDK；本机 Cabbird 1.3.0 已确认包识别，原关闭状态保留。真实 F9 输入、特殊目标图标、服务端接受情况及各区服兼容性仍需分别实测，不以离线检查或包识别代替游戏内结果。
+
+## 来源与声明
+
+基于 [CabbirdAP/Cabbird v1.5.1](https://github.com/CabbirdAP/Cabbird/tree/v1.5.1) 的独立非官方修改版，与游戏开发商、发行商及 Cabbird 上游维护者无官方合作或背书关系。插件会读取和修改游戏进程；扫描时临时替换当前玩家状态上报中的位置，可能受服务端校验、更新及反作弊影响。完整说明见 [免责声明](DISCLAIMER.md)。
+
+源码沿用 **AGPL-3.0-only**，保留上游署名与许可，见 [NOTICE.md](NOTICE.md) 和 [LICENSE](LICENSE)。
