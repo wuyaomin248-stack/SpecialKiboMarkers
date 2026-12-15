@@ -22,8 +22,31 @@ if ($VCToolsInstallDir -and $WindowsSdkDir -and $WindowsSdkVersion) {
     ) -join ';'
 }
 $compiler = Get-Command cl.exe -ErrorAction SilentlyContinue
-if (-not $compiler) {
-    throw 'Use Developer PowerShell for VS 2022 (x64), or supply the three toolchain directory/version parameters.'
+if (-not $compiler -and -not ($VCToolsInstallDir -and $WindowsSdkDir -and $WindowsSdkVersion)) {
+    $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+    if (-not $programFilesX86) { $programFilesX86 = 'C:\Program Files (x86)' }
+    $vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio/Installer/vswhere.exe'
+    if (-not (Test-Path -LiteralPath $vswhere)) { throw 'cl.exe was not found and vswhere.exe is unavailable.' }
+    $installation = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | Select-Object -First 1
+    if ($LASTEXITCODE -ne 0 -or -not $installation) { throw 'Visual Studio x64 C++ tools were not found by vswhere.' }
+    $devCmd = Join-Path $installation 'Common7/Tools/VsDevCmd.bat'
+    if (-not (Test-Path -LiteralPath $devCmd)) { throw 'VsDevCmd.bat is missing from the Visual Studio installation.' }
+    $bootstrap = Join-Path $env:TEMP ('cabbird-vsdev-' + [guid]::NewGuid().ToString('N') + '.cmd')
+    try {
+        $lines = @('@echo off', ('call "' + $devCmd + '" -no_logo -arch=x64 -host_arch=x64 >nul'), 'if errorlevel 1 exit /b %ERRORLEVEL%', 'set')
+        [IO.File]::WriteAllText($bootstrap, ($lines -join [Environment]::NewLine) + [Environment]::NewLine, [Text.Encoding]::ASCII)
+        Push-Location -LiteralPath $PSScriptRoot
+        try { $environment = & $env:ComSpec /d /c $bootstrap } finally { Pop-Location }
+        if ($LASTEXITCODE -ne 0) { throw 'VsDevCmd.bat failed to initialize the x64 C++ environment.' }
+    } finally { Remove-Item -LiteralPath $bootstrap -Force -ErrorAction SilentlyContinue }
+    foreach ($line in $environment) {
+        if ($line -match '^([^=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process') }
+    }
+    if (-not $VCToolsInstallDir) { $VCToolsInstallDir = $env:VCToolsInstallDir }
+    if (-not $WindowsSdkDir) { $WindowsSdkDir = $env:WindowsSdkDir }
+    if (-not $WindowsSdkVersion) { $WindowsSdkVersion = $env:WindowsSDKVersion }
+    $compiler = Get-Command cl.exe -ErrorAction SilentlyContinue
+    if (-not $compiler) { throw 'VsDevCmd.bat completed without exposing x64 cl.exe.' }
 }
 $source = Join-Path $PSScriptRoot 'SpecialKiboMarkers'
 $output = Join-Path $PSScriptRoot 'out/SpecialKiboMarkers'
