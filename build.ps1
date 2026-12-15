@@ -22,7 +22,7 @@ if ($VCToolsInstallDir -and $WindowsSdkDir -and $WindowsSdkVersion) {
     ) -join ';'
 }
 $compiler = Get-Command cl.exe -ErrorAction SilentlyContinue
-if (-not $compiler -and -not ($VCToolsInstallDir -and $WindowsSdkDir -and $WindowsSdkVersion)) {
+if (-not $compiler -or -not ($VCToolsInstallDir -and $WindowsSdkDir -and $WindowsSdkVersion)) {
     $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
     if (-not $programFilesX86) { $programFilesX86 = 'C:\Program Files (x86)' }
     $vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio/Installer/vswhere.exe'
@@ -42,12 +42,12 @@ if (-not $compiler -and -not ($VCToolsInstallDir -and $WindowsSdkDir -and $Windo
     foreach ($line in $environment) {
         if ($line -match '^([^=]+)=(.*)$') { [Environment]::SetEnvironmentVariable($matches[1], $matches[2], 'Process') }
     }
-    if (-not $VCToolsInstallDir) { $VCToolsInstallDir = $env:VCToolsInstallDir }
-    if (-not $WindowsSdkDir) { $WindowsSdkDir = $env:WindowsSdkDir }
-    if (-not $WindowsSdkVersion) { $WindowsSdkVersion = $env:WindowsSDKVersion }
+    $VCToolsInstallDir = $env:VCToolsInstallDir
+    $WindowsSdkDir = $env:WindowsSdkDir
+    $WindowsSdkVersion = $env:WindowsSDKVersion
     $compiler = Get-Command cl.exe -ErrorAction SilentlyContinue
-    if (-not $compiler) { throw 'VsDevCmd.bat completed without exposing x64 cl.exe.' }
 }
+if (-not $compiler) { throw 'cl.exe is unavailable; install the VS 2022 x64 C++ tools or supply all three toolchain parameters.' }
 $source = Join-Path $PSScriptRoot 'SpecialKiboMarkers'
 $output = Join-Path $PSScriptRoot 'out/SpecialKiboMarkers'
 $objects = Join-Path $PSScriptRoot 'out/obj'
