@@ -45,7 +45,7 @@ Cabbird/plugins/SpecialKiboMarkers/
 
 需要 Windows x64、Visual Studio 2022 C++ 工具链和 Windows SDK。仓库已附公开 SDK 头文件，不需要游戏文件或宿主完整源码。
 
-下载或克隆本仓库的 `main`，在 **Developer PowerShell for VS 2022（x64）** 中进入仓库目录运行：
+下载或克隆本仓库的 `main`，在 PowerShell 中进入仓库目录运行；脚本会优先使用当前 `cl.exe`，否则通过 Visual Studio Installer 自动定位 x64 工具链：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Test
